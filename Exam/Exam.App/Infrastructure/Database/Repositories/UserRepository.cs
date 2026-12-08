@@ -13,11 +13,23 @@ public class UserRepository : IUserRepository
         _context = context;
     }
 
+    //Izmena za 3. tacku
     public async Task<PaginatedList<ApplicationUser>> GetAllAsync(int page, int pageSize)
     {
-        var totalCount = await _context.Users.CountAsync();
+        var userRoleIds = _context.Roles
+            .Where(r => r.Name == "User")
+            .Select(r => r.Id);
 
-        var items = await _context.Users
+        var userIds = _context.UserRoles
+            .Where(ur => userRoleIds.Contains(ur.RoleId))
+            .Select(ur => ur.UserId);
+
+        var query = _context.Users
+            .Where(u => userIds.Contains(u.Id));
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();

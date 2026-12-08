@@ -36,21 +36,42 @@ public class ProjectService : IProjectService
         return _mapper.Map<ProjectDto>(created);
     }
 
-    public async Task<ProjectDto> UpdateAsync(int id, ProjectDto dto)
+    public async Task<ProjectDto> UpdateAsync(int id, ProjectDto dto, string username)
     {
         var project = await _projectRepository.GetByIdAsync(id);
         if (project == null)
             throw new NotFoundException(id);
 
+        //Izmena za 6. tacku
+        var user = await _userManager.FindByNameAsync(username);
+        if (project.UserId != user.Id)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
         project.Name = dto.Name;
         project.Description = dto.Description;
+
+        //Izmena za 5. tacku
+        project.StartedAt = dto.StartedAt;
 
         await _projectRepository.UpdateAsync(project);
         return _mapper.Map<ProjectDto>(project);
     }
 
-    public async Task DeleteAsync(int id)
+    public async Task DeleteAsync(int id, string username)
     {
+        //Izmena za 6. tacku
+        var project = await _projectRepository.GetByIdAsync(id);
+        if (project == null)
+            throw new NotFoundException(id);
+
+        var user = await _userManager.FindByNameAsync(username);
+        if (project.UserId != user.Id)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
         await _projectRepository.DeleteAsync(id);
     }
 
@@ -64,5 +85,12 @@ public class ProjectService : IProjectService
     {
         var user = await _userManager.FindByNameAsync(username);
         return await GetByUserIdAsync(user.Id);
+    }
+
+    //Izmena za 2. tacku
+    public async Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId)
+    {
+        var projects = await _projectRepository.GetProjectsVisibleToOthersAsync(userId);
+        return _mapper.Map<List<ProjectDto>>(projects);
     }
 }

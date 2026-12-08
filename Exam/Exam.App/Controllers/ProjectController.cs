@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Exam.App.Services;
 using Exam.App.Services.Dtos;
+using Exam.App.Services.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -29,21 +30,26 @@ public class ProjectController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] ProjectDto dto)
     {
-        var result = await _projectService.UpdateAsync(id, dto);
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        var result = await _projectService.UpdateAsync (id, dto, username);
         return Ok(result);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        await _projectService.DeleteAsync(id);
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        await _projectService.DeleteAsync(id, username);
         return Ok();
     }
 
+    //Izmena za 2. tacku
     [HttpGet("users/{userId}")]
     public async Task<IActionResult> GetByUser(string userId)
     {
-        var result = await _projectService.GetByUserIdAsync(userId);
+        var result = await _projectService.GetProjectsVisibleToOthersAsync(userId);
         return Ok(result);
     }
 

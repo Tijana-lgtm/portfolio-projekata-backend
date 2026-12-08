@@ -7,4 +7,5 @@ public interface IProjectRepository
     Task<List<Project>> GetByUserIdAsync(string userId);
     Task UpdateAsync(Project project);
     Task DeleteAsync(int id);
+    Task <List<Project>> GetProjectsVisibleToOthersAsync(string userId);
 }

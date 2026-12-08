@@ -47,4 +47,12 @@ public class ProjectRepository : IProjectRepository
             await _context.SaveChangesAsync();
         }
     }
+
+    //Izmena za 2. tacku
+    public async Task<List<Project>> GetProjectsVisibleToOthersAsync(string userId)
+    {
+        return await _context.Projects
+            .Where(p => p.UserId == userId && (p.Status==ProjectStatus.Published || p.Status==ProjectStatus.Completed))
+            .ToListAsync();
+    }
 }
