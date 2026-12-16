@@ -93,4 +93,81 @@ public class ProjectService : IProjectService
         var projects = await _projectRepository.GetProjectsVisibleToOthersAsync(userId);
         return _mapper.Map<List<ProjectDto>>(projects);
     }
+
+    public async Task<ProjectDto> StartAsync(int id, string username)
+    {
+        var project = await _projectRepository.GetByIdAsync(id);
+
+        if (project == null)
+        {
+            throw new NotFoundException(id);
+        }
+
+        var user = await _userManager.FindByNameAsync(username);
+        if (project.UserId != user.Id)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
+        if (project.Status != ProjectStatus.Draft)
+        {
+            throw new BadRequestException("Samo projekat u pripremi moze da se zapocne.");
+        }
+
+        project.Status = ProjectStatus.Published;
+        await _projectRepository.UpdateAsync(project);
+        return _mapper.Map<ProjectDto>(project);
+    }
+
+    public async Task <ProjectDto> CompleteAsync (int id, string username)
+    {
+        var project = await _projectRepository.GetByIdAsync(id);
+        if (project == null)
+        {
+            throw new NotFoundException(id);
+        }
+
+        var user = await _userManager.FindByNameAsync(username);
+        if (project.UserId != user.Id)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
+        if (project.Status != ProjectStatus.Published)
+        {
+            throw new BadRequestException("Samo projekat u realizaciji moze da se zakljuci.");
+        }
+
+        project.Status = ProjectStatus.Completed;  
+        project.CompletedAt = DateTime.UtcNow;
+
+        await _projectRepository.UpdateAsync(project);
+        return _mapper.Map <ProjectDto>(project);
+    }
+
+    public async Task <ProjectDto> ResetAsync (int id, string username)
+    {
+        var project = await _projectRepository.GetByIdAsync(id);
+        if (project == null)
+        {
+            throw new NotFoundException(id);
+        }
+
+        var user = await _userManager.FindByNameAsync(username);
+        if (project.UserId!=user.Id)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
+        if (project.Status!= ProjectStatus.Completed)
+        {
+            throw new BadRequestException ("Samo kompletiran projekat moze da se vrati u pripremu.");
+        }
+
+        project.Status = ProjectStatus.Draft;
+        project.CompletedAt = null;
+
+        await _projectRepository.UpdateAsync(project);
+        return _mapper .Map<ProjectDto>(project);
+    }
 }

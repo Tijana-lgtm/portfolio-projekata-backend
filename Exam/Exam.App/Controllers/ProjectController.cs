@@ -32,7 +32,7 @@ public class ProjectController : ControllerBase
     {
         var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        var result = await _projectService.UpdateAsync (id, dto, username);
+        var result = await _projectService.UpdateAsync(id, dto, username);
         return Ok(result);
     }
 
@@ -58,6 +58,30 @@ public class ProjectController : ControllerBase
     {
         var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var result = await _projectService.GetOwnedAsync(username);
+        return Ok(result);
+    }
+
+    [HttpPut("{id}/start")]
+    public async Task<IActionResult> Start(int id)
+    {
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var result = await _projectService.StartAsync(id, username);
+        return Ok(result);
+    }
+
+    [HttpPut("{id}/complete")]
+    public async Task <IActionResult> Complete (int id)
+    {
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var result = await _projectService.CompleteAsync(id, username);
+        return Ok(result);
+    }
+
+    [HttpPut("{id}/reset")]
+    public async Task<IActionResult> Reset(int id)
+    {
+        var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        var result = await _projectService.ResetAsync(id, username);
         return Ok(result);
     }
 }

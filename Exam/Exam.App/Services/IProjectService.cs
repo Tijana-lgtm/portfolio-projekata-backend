@@ -11,4 +11,7 @@ public interface IProjectService
     Task<List<ProjectDto>> GetByUserIdAsync(string userId);
     Task<List<ProjectDto>> GetOwnedAsync(string username);
     Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId);
+    Task <ProjectDto> StartAsync (int id, string username); 
+    Task <ProjectDto> CompleteAsync (int id, string username);
+    Task <ProjectDto> ResetAsync (int id, string username);
 }

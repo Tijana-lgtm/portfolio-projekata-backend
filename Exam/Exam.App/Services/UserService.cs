@@ -1,4 +1,5 @@
 using AutoMapper;
+using Exam.App.Domain;
 using Exam.App.Domain.Repositories;
 using Exam.App.Services.Dtos;
 
@@ -15,12 +16,13 @@ public class UserService : IUserService
         _mapper = mapper;
     }
 
-    public async Task<PaginatedListDto<ProfileDto>> GetAllUsersAsync(int page, int pageSize)
-    {
-        var paginatedUsers = await _userRepository.GetAllAsync(page, pageSize);
 
-        var profileDtos = _mapper.Map<List<ProfileDto>>(paginatedUsers.Items);
+    public async Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize) {
+        
+        var paginatedUsers =await _userRepository.GetAllAsync(page,pageSize);
 
-        return new PaginatedListDto<ProfileDto>(profileDtos, paginatedUsers.Page, paginatedUsers.PageSize, paginatedUsers.TotalCount);
+        var userDtos = _mapper.Map<List<UserSummaryDto>>(paginatedUsers.Items);
+
+        return new PaginatedListDto<UserSummaryDto> ( userDtos, paginatedUsers.Page, paginatedUsers.PageSize, paginatedUsers.TotalCount);
     }
 }

@@ -1,8 +1,9 @@
+using Exam.App.Domain;
 using Exam.App.Services.Dtos;
 
 namespace Exam.App.Services;
 
 public interface IUserService
 {
-    Task<PaginatedListDto<ProfileDto>> GetAllUsersAsync(int page, int pageSize);
+    Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize);
 }
