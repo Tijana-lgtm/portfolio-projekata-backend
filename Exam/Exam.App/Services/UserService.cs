@@ -17,9 +17,9 @@ public class UserService : IUserService
     }
 
 
-    public async Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize) {
+    public async Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize, int? skillId) {
         
-        var paginatedUsers =await _userRepository.GetAllAsync(page,pageSize);
+        var paginatedUsers =await _userRepository.GetAllAsync(page,pageSize, skillId);
 
         var userDtos = _mapper.Map<List<UserSummaryDto>>(paginatedUsers.Items);
 

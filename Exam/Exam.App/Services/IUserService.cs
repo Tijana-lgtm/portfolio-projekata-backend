@@ -5,5 +5,5 @@ namespace Exam.App.Services;
 
 public interface IUserService
 {
-    Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize);
+    Task<PaginatedListDto<UserSummaryDto>> GetAllUsersAsync(int page, int pageSize, int? skillId);
 }

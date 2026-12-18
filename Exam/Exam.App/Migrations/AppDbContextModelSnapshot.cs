@@ -130,6 +130,33 @@ namespace Exam.App.Migrations
                     b.ToTable("Projects");
                 });
 
+            modelBuilder.Entity("Exam.App.Domain.ProjectSkill", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("SkillId");
+
+                    b.ToTable("ProjectSkills");
+                });
+
             modelBuilder.Entity("Exam.App.Domain.Skill", b =>
                 {
                     b.Property<int>("Id")
@@ -302,6 +329,23 @@ namespace Exam.App.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Exam.App.Domain.ProjectSkill", b =>
+                {
+                    b.HasOne("Exam.App.Domain.Project", null)
+                        .WithMany("SkillList")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Exam.App.Domain.Skill", "Skill")
+                        .WithMany()
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -351,6 +395,11 @@ namespace Exam.App.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Exam.App.Domain.Project", b =>
+                {
+                    b.Navigation("SkillList");
                 });
 #pragma warning restore 612, 618
         }

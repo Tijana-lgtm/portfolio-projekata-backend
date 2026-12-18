@@ -10,8 +10,9 @@ public interface IProjectService
     Task DeleteAsync(int id, string username);
     Task<List<ProjectDto>> GetByUserIdAsync(string userId);
     Task<List<ProjectDto>> GetOwnedAsync(string username);
-    Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId);
+    Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId, int? skillId);
     Task <ProjectDto> StartAsync (int id, string username); 
     Task <ProjectDto> CompleteAsync (int id, string username);
     Task <ProjectDto> ResetAsync (int id, string username);
+    Task AddSkillAsync(int projectId, AddSkillDto dto, string username);
 }

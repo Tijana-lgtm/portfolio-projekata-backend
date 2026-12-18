@@ -47,9 +47,9 @@ public class ProjectController : ControllerBase
 
     //Izmena za 2. tacku
     [HttpGet("users/{userId}")]
-    public async Task<IActionResult> GetByUser(string userId)
+    public async Task<IActionResult> GetByUser(string userId, [FromQuery] int? skillId)
     {
-        var result = await _projectService.GetProjectsVisibleToOthersAsync(userId);
+        var result = await _projectService.GetProjectsVisibleToOthersAsync(userId, skillId);
         return Ok(result);
     }
 
@@ -83,5 +83,13 @@ public class ProjectController : ControllerBase
         var username = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var result = await _projectService.ResetAsync(id, username);
         return Ok(result);
+    }
+
+    [HttpPost("{id}/skills")]
+    public async Task <IActionResult> AddSkill (int id, [FromBody] AddSkillDto dto)
+    {
+        var username = User.FindFirstValue (ClaimTypes.NameIdentifier);
+        await _projectService.AddSkillAsync(id, dto, username);
+        return Ok();
     }
 }

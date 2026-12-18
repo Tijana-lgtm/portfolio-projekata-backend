@@ -10,6 +10,8 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<Project> Projects { get; set; }
     public DbSet<Skill> Skills { get; set; }
 
+    public DbSet <ProjectSkill> ProjectSkills { get; set; }
+
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

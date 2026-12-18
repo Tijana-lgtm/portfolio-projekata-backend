@@ -15,7 +15,7 @@ public class UserRepository : IUserRepository
     }
 
     //Izmena za 3. tacku
-    public async Task<PaginatedList<UserSummary>> GetAllAsync(int page, int pageSize)
+    public async Task<PaginatedList<UserSummary>> GetAllAsync(int page, int pageSize, int? skillId)
     {
 
         var userRoleIds = _context.Roles
@@ -25,6 +25,16 @@ public class UserRepository : IUserRepository
         var userIds = _context.UserRoles
             .Where(ur => userRoleIds.Contains(ur.RoleId))
             .Select(ur => ur.UserId);
+        
+        if (skillId.HasValue)
+        {
+            var skillUserIds = _context.Projects
+                .Where(p => p.Status == ProjectStatus.Completed)
+                .Where(p => p.SkillList.Any(ps => ps.SkillId == skillId.Value))
+                .Select(p => p.UserId);
+
+            userIds = userIds.Where(id => skillUserIds.Contains(id));
+        }
 
         var query = _context.Users
             .Where(u => userIds.Contains(u.Id))

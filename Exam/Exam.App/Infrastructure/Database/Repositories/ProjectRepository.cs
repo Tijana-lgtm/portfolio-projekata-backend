@@ -28,6 +28,8 @@ public class ProjectRepository : IProjectRepository
     public async Task<List<Project>> GetByUserIdAsync(string userId)
     {
         return await _context.Projects
+            .Include (p=>p.SkillList)
+                .ThenInclude (ps=>ps.Skill)
             .Where(p => p.UserId == userId)
             .ToListAsync();
     }
@@ -49,10 +51,20 @@ public class ProjectRepository : IProjectRepository
     }
 
     //Izmena za 2. tacku
-    public async Task<List<Project>> GetProjectsVisibleToOthersAsync(string userId)
+    public async Task<List<Project>> GetProjectsVisibleToOthersAsync(string userId, int? skillId)
     {
-        return await _context.Projects
+        var query = _context.Projects
+            .Include (p=>p.SkillList)
+                .ThenInclude (ps=>ps.Skill)
             .Where(p => p.UserId == userId && (p.Status==ProjectStatus.Published || p.Status==ProjectStatus.Completed))
-            .ToListAsync();
+            .AsQueryable();
+
+        if (skillId.HasValue)
+        {
+            query = query
+                .Where(p => p.Status == ProjectStatus.Completed)
+                .Where(p => p.SkillList.Any(ps => ps.SkillId == skillId.Value));
+        }
+        return await query.ToListAsync();
     }
 }

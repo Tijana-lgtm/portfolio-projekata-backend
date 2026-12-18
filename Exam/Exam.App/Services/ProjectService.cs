@@ -1,8 +1,10 @@
 using AutoMapper;
 using Exam.App.Domain;
 using Exam.App.Domain.Repositories;
+using Exam.App.Infrastructure.Database.Repositories;
 using Exam.App.Services.Dtos;
 using Exam.App.Services.Exceptions;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 
 namespace Exam.App.Services;
@@ -12,12 +14,14 @@ public class ProjectService : IProjectService
     private readonly IProjectRepository _projectRepository;
     private readonly IMapper _mapper;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly ISkillRepository _skillRepository;
 
-    public ProjectService(IProjectRepository projectRepository, IMapper mapper, UserManager<ApplicationUser> userManager)
+    public ProjectService(IProjectRepository projectRepository, IMapper mapper, UserManager<ApplicationUser> userManager, ISkillRepository skillRepository)
     {
         _projectRepository = projectRepository;
         _mapper = mapper;
         _userManager = userManager;
+        _skillRepository = skillRepository;
     }
 
     public async Task<ProjectDto> CreateAsync(ProjectDto dto, string username)
@@ -88,9 +92,9 @@ public class ProjectService : IProjectService
     }
 
     //Izmena za 2. tacku
-    public async Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId)
+    public async Task<List<ProjectDto>> GetProjectsVisibleToOthersAsync(string userId, int? skillId)
     {
-        var projects = await _projectRepository.GetProjectsVisibleToOthersAsync(userId);
+        var projects = await _projectRepository.GetProjectsVisibleToOthersAsync(userId, skillId);
         return _mapper.Map<List<ProjectDto>>(projects);
     }
 
@@ -169,5 +173,40 @@ public class ProjectService : IProjectService
 
         await _projectRepository.UpdateAsync(project);
         return _mapper .Map<ProjectDto>(project);
+    }
+
+    public async Task AddSkillAsync(int projectId, AddSkillDto dto, string username)
+    {
+        var project = await _projectRepository.GetByIdAsync(projectId);
+
+        if (project == null)
+        {
+            throw new NotFoundException(projectId);
+        }
+
+        var user = await _userManager.FindByNameAsync(username);
+        if (user.Id!=project.UserId)
+        {
+            throw new ForbiddenException("Nemate pravo na ovaj projekat.");
+        }
+
+        if (project.Status != ProjectStatus.Draft && project.Status != ProjectStatus.Published)
+        {
+            throw new BadRequestException("Vestina moze da se doda samo u projekat koji je u pripremi ili u realizaciji.");
+        }
+
+        var skill = await _skillRepository.GetByIdAsync(dto.SkillId);
+        if (skill == null)
+        {
+            throw new NotFoundException(dto.SkillId);
+        }
+
+        project.SkillList.Add(new ProjectSkill
+        {
+            SkillId = skill.Id,
+            Description = dto.Description
+        });
+
+        await _projectRepository.UpdateAsync(project);
     }
 }
